@@ -1,0 +1,7 @@
+bin/
+sessions/
+demo-sessions/
+run*.out
+run*.err
+*.exe
+demo-tmp/
