@@ -1,5 +1,7 @@
 # blades-lab
 
+[![ci](https://github.com/LeinXbit/blades-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/LeinXbit/blades-lab/actions/workflows/ci.yml)
+
 把一个 `go-kratos/blades` Agent 包成 **HTTP + SSE 网关**：会话可跨进程重启续聊，流断了能接着推。
 
 它只做四件事，每件都对应 blades 的一个扩展点：
@@ -11,7 +13,7 @@
 | `GET /v1/sessions/{id}/stream` 断线续传（`Last-Event-ID`） | 自己维护的事件 journal（run 与 HTTP 请求解耦） |
 | 重启后历史还在、继续对话 | `session.Session` 接口 + `contrib/session/jsonl` |
 
-## 依赖：先准备 blades 源码
+## 依赖：一条命令准备好
 
 本仓库依赖 `contrib/session/jsonl`，它还没合并进上游，所以 `go.mod` 用 `replace` 指向**同级目录**：
 
@@ -21,8 +23,18 @@
 └── blades-lab/    # 本仓库
 ```
 
+克隆本仓库后，在仓库根目录执行：
+
 ```powershell
-git clone -b feat/session-jsonl https://github.com/LeinXbit/blades ../blades
+.\verify.ps1
+```
+
+它会检查工具链 → 同级没有 `blades` 就自动浅克隆 → 校验版本 → 编译 → 交给 `demo.ps1` 跑 8 段验收。只想准备依赖、自己动手验证，加 `-SkipDemo`。
+
+不想用脚本就手动来：
+
+```powershell
+git clone --depth 1 -b feat/session-jsonl https://github.com/LeinXbit/blades ../blades
 go test -race ./...
 ```
 

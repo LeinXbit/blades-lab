@@ -1,6 +1,8 @@
 # 怎么测这套网关
 
-全部命令在 `D:\go-kratos\blades-lab` 下执行。不需要 `make`，不需要 API key。
+全部命令在仓库根目录（`blades-lab` 那一层）执行。不需要 `make`，不需要 API key。
+
+> 一条命令跑完下面大部分检查：`.\verify.ps1`。它会先补齐同级 `blades` 依赖，再转给 `demo.ps1`。
 
 **两种 shell 都能跑**：
 
@@ -108,10 +110,10 @@ go test -race ./internal/gateway/ -run TestToolWaveOrdering -v   # 只跑一个
 ### 窗口 A：起服务
 
 ```powershell
-cd D:\go-kratos\blades-lab
+cd <blades-lab 所在目录>
 $env:BLADES_MOCK='1'
 $env:BLADES_ADDR=':18080'
-$env:BLADES_SESSION_DIR='D:\go-kratos\blades-lab\sessions'
+$env:BLADES_SESSION_DIR=(Join-Path (Get-Location) 'sessions')
 $env:BLADES_MOCK_DELAY_MS='300'      # 让流变慢，方便观察和插话
 go run ./cmd/gateway
 ```
