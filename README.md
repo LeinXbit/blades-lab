@@ -11,6 +11,24 @@
 | `GET /v1/sessions/{id}/stream` 断线续传（`Last-Event-ID`） | 自己维护的事件 journal（run 与 HTTP 请求解耦） |
 | 重启后历史还在、继续对话 | `session.Session` 接口 + `contrib/session/jsonl` |
 
+## 依赖：先准备 blades 源码
+
+本仓库依赖 `contrib/session/jsonl`，它还没合并进上游，所以 `go.mod` 用 `replace` 指向**同级目录**：
+
+```
+<任意目录>/
+├── blades/        # fork 的 feat/session-jsonl 分支（含 contrib/session）
+└── blades-lab/    # 本仓库
+```
+
+```powershell
+git clone -b feat/session-jsonl https://github.com/LeinXbit/blades ../blades
+go test -race ./...
+```
+
+上游合并后，把 `go.mod` 里的 `replace` 换成正式版本即可；`contrib/openai` 同理。
+
+---
 ## 目录
 
 ```

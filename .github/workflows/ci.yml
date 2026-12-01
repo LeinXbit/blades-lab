@@ -9,21 +9,25 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
+      # 两个仓库要落成同级目录：blades-lab 的 go.mod 用 replace 指向 ../blades。
       - uses: actions/checkout@v4
+        with:
+          path: blades-lab
 
-      # blades-lab 通过 replace 引用 ../blades，所以要先把它放在同级目录。
-      - name: Checkout blades (dependency)
+      # 依赖不是上游 main，而是带 contrib/session 的分支 —— 这部分尚未合并。
+      - name: Checkout blades (fork, contrib/session branch)
         uses: actions/checkout@v4
         with:
-          repository: go-kratos/blades
-          path: ../blades
-          ref: main
+          repository: LeinXbit/blades
+          ref: feat/session-jsonl
+          path: blades
 
       - uses: actions/setup-go@v5
         with:
           go-version: '1.25'
 
       - name: gofmt
+        working-directory: blades-lab
         run: |
           out=$(gofmt -l .)
           if [ -n "$out" ]; then
@@ -31,10 +35,13 @@ jobs:
           fi
 
       - name: vet
+        working-directory: blades-lab
         run: go vet ./...
 
       - name: test (race)
+        working-directory: blades-lab
         run: go test -race ./...
 
       - name: build
+        working-directory: blades-lab
         run: go build ./...
